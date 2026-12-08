@@ -1,0 +1,544 @@
+<html>
+
+    <head>
+
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+            <link href="https://googleapis.com" rel="stylesheet">
+
+            <style>
+
+                :root {
+                    --bg-color: #0d0f14;
+                    --line-color: #94a3b8;
+                    --node-off: #1a1d26;
+                    --node-border-off: #94a3b8;
+                    --node-on: #ff2a2a;
+                    --text-off: #9ca3af;
+                    --text-on: #ffffff;
+                }
+
+                body {
+                    background-color: var(--bg-color);
+                    color: var(--text-on);
+                    font-family: 'Times New Roman', Times, serif;
+                    margin: 0;
+                    padding: 0 0 12px 0;
+                    min-height: 100dvh;
+                    box-sizing: border-box;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    align-items: center;
+                    user-select: none;
+                    -webkit-user-select: none;
+                    -webkit-touch-callout: none;
+                }
+
+                h1 {
+
+                    font-family: 'Consolas', 'Courier New', monospace;
+                    font-size: 2rem;
+                    font-weight: 600;
+                    margin-top: 5px;
+                    letter-spacing: 5px;
+                    color: #8ea4c8;
+                    background-color: #141820;
+                    border: 1px solid #2a313d;
+                    width: 100%;
+                    padding: 2px 0;
+                    margin: 0 0 12px 0;
+                    text-align: center;
+                    box-sizing: border-box;
+                    border-left: none;
+                    border-right: none;
+                    border-top: none;
+                    
+                }
+
+                svg {
+                    width: 100%;
+                    height: auto;
+                    max-width: 600px;
+                    max-height: 80vh;
+                    display: block;
+                    margin: 0 auto;
+                    margin-top: 0vh;
+                    /* border: 1px dashed #333; */
+                }
+
+                line {
+                    stroke: var(--line-color);
+                    stroke-width: 2.5px;
+                    stroke-linecap: round;
+                }
+
+                /* OFF state */
+                rect, circle {
+                    fill: var(--node-off);
+                    stroke: var(--node-border-off);
+                    stroke-width: 2px;
+                    transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+                }
+
+                rect {
+                    width: 50px;
+                    height: 20px;
+                }
+
+                /* OFF state */
+                text {
+                    fill: var(--text-off);
+                    font-size: 28px;
+                    text-anchor: middle;
+                    pointer-events: none;
+                    transition: fill 0.2s ease;
+                }
+
+                /* OFF state */                       /*triggered when a shape or its <g> wrapper gets class="active" */
+                rect.active, circle.active,
+                .active rect, .active circle {
+                    fill: var(--node-on);
+                    stroke: var(--text-on);
+                    filter: drop-shadow(0 0 8px var(--node-on));
+                }
+
+                .active text {
+                    fill: var(--text-on);
+                    font-weight: bold;
+                }
+
+                button {
+                    background-color: #181c24;
+                    color: #ffffff;
+                    border: 2px solid #94a3b8;
+                    padding: 16px 32px;
+                    font-size: 8px;
+                    font-weight: bold;
+                    letter-spacing: 1px;
+                    border-radius: 10px;
+                    cursor: pointer;
+                    user-select: none;          
+                    -webkit-touch-callout: none;
+                    touch-action: manipulation;
+                    transition: all 0.15s ease;
+                }
+
+                    /* Glows red while finger/mouse is held down */
+                button.active {
+                    background-color: #ff2a2a;
+                    border-color: #ffffff;
+                    box-shadow: 0 0 15px #ff2a2a;
+                }
+
+                #buttonContainer{
+
+                    display: flex;
+                    column-gap: 20px;
+
+                }
+
+                #codeContainer{
+
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    margin-top: 0px;
+                    font-size: 1.4rem;
+                    letter-spacing: 2px;
+                    font-weight: bold;
+                    color: #fbbf24;
+
+                }
+
+                #codeContainer > div {
+                    min-height: 1.5em;
+                    line-height: 1;
+                }
+
+                @media (max-width: 600px) {
+                    body {
+                        padding-bottom: 4vh;
+                    }
+
+                    #morse-tree {
+                        width: 100%;
+                        height: 65vh;
+                        max-height: none;  
+                    }
+
+                    #buttonContainer{
+                        padding: 0;
+                    }
+
+                }
+
+                @media (min-width: 601px) {
+                    body {
+                        justify-items: center;
+                        height: 100dvh;
+                        overflow: hidden;
+                    }
+
+                    #morse-tree{
+
+                        max-width: 600px;
+                        /* height:80%; */
+                        max-height: 62vh;
+                        max-height: none;
+
+                    }
+                    
+                }
+
+            </style>
+
+            <script>
+
+                const MORSE_CODE = {
+                    "dit-dah": "A",
+                    "dah-dit-dit-dit": "B",
+                    "dah-dit-dah-dit": "C",
+                    "dah-dit-dit": "D",
+                    "dit": "E",
+                    "dit-dit-dah-dit": "F",
+                    "dah-dah-dit": "G",
+                    "dit-dit-dit-dit": "H",
+                    "dit-dit": "I",
+                    "dit-dah-dah-dah": "J",
+                    "dah-dit-dah": "K",
+                    "dit-dah-dit-dit": "L",
+                    "dah-dah": "M",
+                    "dah-dit": "N",
+                    "dah-dah-dah": "O",
+                    "dit-dah-dah-dit": "P",
+                    "dah-dah-dit-dah": "Q",
+                    "dit-dah-dit": "R",
+                    "dit-dit-dit": "S",
+                    "dah": "T",
+                    "dit-dit-dah": "U",
+                    "dit-dit-dit-dah": "V",
+                    "dit-dah-dah": "W",
+                    "dah-dit-dit-dah": "X",
+                    "dah-dit-dah-dah": "Y",
+                    "dah-dah-dit-dit": "Z"
+                };
+
+                const longPressTime = 300;
+                const timeOut = 5;
+
+                let timePressed = 0;
+                let state = 'up';
+                
+                function decoder(code){
+
+                    const pattern = code.join('-');
+                    
+                    if (code.length == 0) {
+                        return "";
+                    } else if (MORSE_CODE[pattern]) {
+                        return MORSE_CODE[pattern];
+                    } else {
+                        return '?';
+                    }
+
+                };
+
+                function pathLighting(location){
+
+                    if (location == '?'){
+
+                        console.log("Invalid location detected")
+
+                    } else {
+                        document.getElementById(location).classList.add('active');
+                    }
+                        
+                }
+
+                function resetTreeGlow() {
+                    document.querySelectorAll('#morse-tree .active').forEach((node) => {
+                        node.classList.remove('active');
+                    });
+                }
+
+                function converter(code){
+
+                    let uncode = [];
+
+                    for(let i = 1; i<=code.length; i++){
+
+                        if (code[i] == 'dit'){
+
+                                uncode.push('•');
+
+                        } else if (code[i] == 'dah'){
+
+                            uncode.push('—');
+
+                        } else if (code[i] == ' / '){
+
+                            uncode.push(' / ');
+
+                        } else {
+
+                            console.log("Invalid conversion");
+
+                        }
+
+                    }
+
+                    uncode = uncode.join('');
+
+                    return uncode
+
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+
+                    const btn = document.getElementById('btn');
+                    const backspace = document.getElementById('backspace');
+                    const confirm = document.getElementById('confirm');
+                    const output = document.getElementById('output');
+                    const output2 = document.getElementById('output2');
+
+                    let code = [];
+                    let decode = [];
+                
+                    btn.addEventListener('pointerdown', (event) => {
+                        if (state != 'up') { return; }
+
+                        state = 'down';
+                        btn.classList.add('active');
+                        timePressed = Date.now();
+                    });
+
+                    btn.addEventListener('pointerup', (event) => {
+                        if (state != 'down') { return; }
+
+                        let holdTime = Date.now() - timePressed;
+
+                        if (holdTime >= longPressTime) {
+
+                            //output.textContent = `Long Press - Held for ${holdTime}ms`;
+                            code.push('dah');
+
+                        } else {
+
+                            //output.textContent = `Short Press - Held for ${holdTime}ms`;
+                            code.push('dit');
+                            
+                        }
+
+                        //output2.textContent = code + '   ' + decoder(code);
+                        btn.classList.remove('active');
+                        state = 'up';
+                        // console.log(code);
+                        // console.log(decoder(code));
+
+                        if (decoder(code) == '?'){
+                            code.pop();
+                        }
+
+                        pathLighting(decoder(code));
+
+                    });
+
+
+                    backspace.addEventListener('pointerdown', (event) => {
+
+                        if (state != 'up') { return; }
+
+                        state = 'down';
+                        backspace.classList.add('active');
+                        timePressed = Date.now();
+
+                    });
+
+                    backspace.addEventListener('pointerup', (event) => {
+
+                        let holdTime = Date.now() - timePressed;
+
+                        if (holdTime >= longPressTime) {
+
+                            decode.length = 0;
+
+                        } else {
+
+                            decode.pop();
+                            
+                        }
+                        
+                        output2.textContent = decode.join('');
+                        code.length = 0;
+
+                        backspace.classList.remove('active');
+                        state = 'up';
+                        resetTreeGlow();
+
+                    });
+
+                    confirm.addEventListener('pointerdown', (event) =>{
+
+                        if (state != 'up') { return; }
+
+                        confirm.classList.add('active');
+                        state = 'down';
+                        timePressed = Date.now();
+
+                    });
+
+                    confirm.addEventListener('pointerup', (event) => {
+
+                        let holdTime = Date.now() - timePressed;
+
+                        if (holdTime >= longPressTime){
+
+                            code.push(' / ');
+                            decode.push(' ');
+                            code.length = 0;
+
+                        } else {
+
+                            decode.push(decoder(code));
+                            code.length = 0;
+                            output.textContent = converter(code);
+                            output2.textContent = decode.join('');
+
+                        }
+
+                        confirm.classList.remove('active');
+                        state = 'up';
+                        resetTreeGlow();
+
+                    });
+
+                });
+
+
+            </script>
+
+    </head>
+
+    <body>
+
+        <h1> Morse Coder </h1>
+
+        <div id="codeContainer">
+
+            <div id="output">  </div>
+            <div id="output2">  </div>
+
+        </div>
+
+        <svg viewBox="-65 -10 540 580" id="morse-tree" preserveAspectRatio="none">
+
+            <!-- Skeletal Lines -->
+
+            <line x1="200" y1="25" x2="200" y2="60" />     <!--Center Connection -->
+
+            <line x1="-25" y1="60" x2="450" y2="60" />     <!-- Horizontal Line 1 -->
+
+            <line x1="-25" y1="140" x2="55" y2="140" />    <!-- Horizontal Line 2 -->
+
+            <line x1="-25" y1="300" x2="135" y2="300" />   <!-- Horizontal Line 3 -->   <line x1="240" y1="300" x2="380" y2="300" />
+
+            <line x1="55" y1="460" x2="135" y2="460" />    <!-- Horizontal Line 4 -->   <line x1="250" y1="460" x2="310" y2="460" />
+
+
+            <line x1="55" y1="60" x2="55" y2="220" />      <!-- Vertical Line 1 -->  <line x1="55" y1="300" x2="55" y2="380" />
+
+            <line x1="135" y1="60" x2="135" y2="540" />    <!-- Vertical Line 2 -->
+
+            <line x1="248" y1="60" x2="248" y2="540" />    <!-- Vertical Line 3 -->
+
+            <line x1="318" y1="60" x2="318" y2="220" />    <!-- Vertical Line 1 -->
+
+            <line x1="388" y1="60" x2="388" y2="140" />    <!-- Vertical Line 1 -->
+
+            
+            <!-- Left Side -->
+
+            <rect id="O" x = "-50" y = "50"/> <rect id="M" x = "30" y = "50"/> <rect id="T" x = "110" y = "50"/>
+
+            <rect id="Q" x = "-50" y = "130"/> <circle id="G" cx = "55" cy="140" r = "16"/>
+
+            <circle id="Z" cx = "55" cy="220" r = "16"/>
+
+            <rect id="Y" x = "-50" y = "290"/> <rect id="Y" x = "30" y = "290"/> <circle id="N" cx = "135" cy="300" r = "16"/>
+
+            <circle id="C" cx = "55" cy="380" r = "16"/>
+
+            <rect id="X" x = "30" y = "450"/> <circle id="D" cx = "135" cy="460" r = "16"/>
+
+            <circle id="B" cx = "135" cy="540" r = "16"/>
+
+
+
+            <!-- Right Side -->
+
+            <circle id="E" cx = "248" cy="60" r = "16"/> <circle id="I" cx = "318" cy="60" r = "16"/> <circle id="S" cx = "388" cy="60" r = "16"/> <circle id="H" cx = "458" cy="60" r = "16"/> 
+
+            <rect id="U" x = "293" y = "130"/> <rect id="V" x = "363" y = "130"/>
+
+            <circle id="F" cx = "318" cy="220" r = "16"/>
+
+            <rect id="A" x = "223" y = "290"/> <circle id="R" cx = "318" cy="300" r = "16"/> <circle id="L" cx = "388" cy="300" r = "16"/>
+
+            <rect id="W" x = "223" y = "450"/> <circle id="P" cx = "318" cy="460" r = "16"/>
+
+            <rect id="J" x = "223" y = "530" />
+
+
+            <!-- Text -->
+
+            <text id="o" x="-25" y="40"> O </text> <text id="m" x="55" y="40"> M </text> <text id="t" x="135" y="40"> T </text>    <text id="e" x="248" y="40"> E </text> <text id="i" x="318" y="40"> I </text> <text id="s" x="388" y="40"> S </text> <text id="h" x="458" y="40"> H </text>
+
+            <text id="q" x="-25" y="120"> Q </text> <text id="g" x="90" y="148"> G </text>  <text id="u" x="275" y="148"> U </text> <text id="v" x="431" y="148"> V </text>
+
+            <text id="z" x="90" y="228"> Z </text> <text id="f" x="353" y="228"> F </text>
+
+            <text id="y" x="-25" y="280"> Y </text> <text id="k" x="55" y="280"> K </text> <text id="n" x="165" y="308"> N </text> <text id="a" x="210" y="308"> A </text> <text id="r" x="318" y="280"> R </text> <text id="l" x="388" y="280"> L </text>
+
+            <text id="c" x="90" y="388"> C </text>
+
+            <text id="x" x="55" y="440"> X </text> <text id="p" x="318" y="440"> P </text>
+
+            <text id="d" x="165" y="468"> D </text> <text id="w" x="208" y="468"> W </text>
+
+            <text id="b" x="165" y="548"> B </text> <text id="j" x="210" y="548"> J </text>
+
+            <!-- Logo -->
+            <g id="logo" transform="translate(170, -20) scale(0.6)">
+            
+                <!-- Left Half of M (Silver) -->
+                <polygon fill="#d1d5db" points="20,80 20,22 36,22 50,47 46,54 32,29 26,29 26,74 32,74 32,63 38,74 38,80" />
+
+                <!-- Right Half of M (Red) -->
+                <polygon fill="#ff2a2a" points="80,80 80,22 64,22 46,54 50,61 68,29 74,29 74,74 68,74 68,63 62,74 62,80" />
+
+                <!-- Inner Left Diagonal (Red) -->
+                <polygon fill="#ff2a2a" points="28,33 34,33 50,65 50,79 34,48 34,55 28,44" />
+
+                <!-- Inner Right Diagonal (Silver) -->
+                <polygon fill="#d1d5db" points="72,33 66,33 50,65 50,79 66,48 66,55 72,44" />
+
+            </g>
+
+        </svg>
+
+        <div id="buttonContainer">
+
+            <button id="confirm"> ✓ </button>
+
+            <button id="btn"> • / — </button>
+
+            <button id="backspace"> ⌫ </button>
+
+        </div>
+
+    </body>
+
+</html>
+
+    
