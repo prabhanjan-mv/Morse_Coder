@@ -9,6 +9,8 @@ An interactive Morse code translator with a live glowing visual decision tree th
 ## About
 Morse Coder lets you tap out messages using a single key—translating short and long presses into real-time dots, dashes, and English letters on screen. As you press, an interactive visual tree highlights your exact path from the starting point down to each letter, making it easy to learn and navigate Morse code without memorizing a chart. It works smoothly across both desktop and mobile screens, with gesture-based controls for confirming letters, adding word breaks, and clearing text.
 
+*100% hand-coded from scratch as a hands-on learning build*
+
 ## Controls
 
 | Button | Short Press | Long Press |
@@ -21,8 +23,6 @@ Morse Coder lets you tap out messages using a single key—translating short and
 * **HTML5**
 * **CSS3**
 * **Vanilla JavaScript**
-
-*Built from scratch—hand-coded line by line without AI-generated vibe coding.*
 
 ## Roadmap
 - [ ] Authentic telegraph audio beeps for dots and dashes
