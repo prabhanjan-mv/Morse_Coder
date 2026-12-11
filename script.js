@@ -49,11 +49,7 @@ function decoder(code){
 
 function pathLighting(location){
 
-    if (location == '?'){
-
-        console.log("Invalid location detected")
-
-    } else {
+    if (location != '?'){
         document.getElementById(location).classList.add('active');
     }
         
@@ -69,11 +65,11 @@ function converter(code){
 
     let uncode = [];
 
-    for(let i = 1; i<=code.length; i++){
+    for(let i = 0; i<code.length; i++){
 
         if (code[i] == 'dit'){
 
-                uncode.push('•');
+            uncode.push('•');
 
         } else if (code[i] == 'dah'){
 
@@ -91,9 +87,7 @@ function converter(code){
 
     }
 
-    uncode = uncode.join('');
-
-    return uncode
+    return uncode.join('');
 
 }
 
@@ -107,6 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let code = [];
     let decode = [];
+    let converted = [];
 
     btn.addEventListener('pointerdown', (event) => {
         if (state != 'up') { return; }
@@ -123,21 +118,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (holdTime >= longPressTime) {
 
-            //output.textContent = `Long Press - Held for ${holdTime}ms`;
             code.push('dah');
 
         } else {
 
-            //output.textContent = `Short Press - Held for ${holdTime}ms`;
             code.push('dit');
             
         }
 
-        //output2.textContent = code + '   ' + decoder(code);
         btn.classList.remove('active');
         state = 'up';
-        // console.log(code);
-        // console.log(decoder(code));
 
         if (decoder(code) == '?'){
             code.pop();
@@ -165,15 +155,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (holdTime >= longPressTime) {
 
             decode.length = 0;
+            converted.length = 0;
 
         } else {
 
             decode.pop();
+            converted.pop()
             
         }
-        
-        output2.textContent = decode.join('');
+
         code.length = 0;
+
+        output.textContent = converted.join(' ');
+        output2.textContent = decode.join('');
 
         backspace.classList.remove('active');
         state = 'up';
@@ -193,22 +187,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     confirm.addEventListener('pointerup', (event) => {
 
+        if (state != 'down') { return; }
+
         let holdTime = Date.now() - timePressed;
 
         if (holdTime >= longPressTime){
 
-            code.push(' / ');
+            converted.push('/');
             decode.push(' ');
-            code.length = 0;
 
-        } else {
+        } else if(code.length > 0){
 
+            converted.push(converter(code));
             decode.push(decoder(code));
-            code.length = 0;
-            output.textContent = converter(code);
-            output2.textContent = decode.join('');
 
         }
+
+        output.textContent = converted.join(' ');
+        output2.textContent = decode.join('');
+        
+        code.length = 0;
 
         confirm.classList.remove('active');
         state = 'up';
@@ -217,5 +215,3 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 });
-
-
