@@ -1,11 +1,11 @@
 :root {
-  --bg-color: #0d0f14;
-  --line-color: #94a3b8;
-  --node-off: #1a1d26;
-  --node-border-off: #94a3b8;
-  --node-on: #ff2a2a;
-  --text-off: #9ca3af;
-  --text-on: #ffffff;
+    --bg-color: #0d0f14;
+    --line-color: #94a3b8;
+    --node-off: #1a1d26;
+    --node-border-off: #94a3b8;
+    --node-on: #ff2a2a;
+    --text-off: #9ca3af;
+    --text-on: #ffffff;
 }
 
 body {
@@ -85,7 +85,7 @@ text {
     transition: fill 0.2s ease;
 }
 
-/* OFF state */
+/* OFF state */                       /*triggered when a shape or its <g> wrapper gets class="active" */
 rect.active, circle.active,
 .active rect, .active circle {
     fill: var(--node-on);
@@ -114,6 +114,7 @@ button {
     transition: all 0.15s ease;
 }
 
+    /* Glows red while finger/mouse is held down */
 button.active {
     background-color: #ff2a2a;
     border-color: #ffffff;
@@ -143,6 +144,10 @@ button.active {
 #codeContainer > div {
     min-height: 1.5em;
     line-height: 1;
+}
+
+#output2 {
+    white-space: pre;
 }
 
 @media (max-width: 600px) {
@@ -179,4 +184,3 @@ button.active {
     }
     
 }
-
